@@ -8,6 +8,11 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 | Article | The problem |
 | --- | --- |
+| [Your terminal remembers the directory, not the task.](_articles/your-terminal-remembers-the-directory-not-the-task.md) | Agent terminals need explicit context and artifact handoffs. |
+| [Your dashboards have metrics. Your team still has questions.](_articles/your-dashboards-have-metrics-your-team-still-has-questions.md) | Monitoring views need a testable workload-specific question. |
+| [Missing metrics are not zero usage.](_articles/missing-metrics-are-not-zero-usage.md) | Unknown and stale measurements must not masquerade as zero. |
+| [A dashboard you cannot share becomes another silo.](_articles/a-dashboard-you-cannot-share-becomes-another-silo.md) | Screenshots do not transfer reproducible query definitions. |
+| [A memory spike is a symptom, not a diagnosis.](_articles/a-memory-spike-is-a-symptom-not-a-diagnosis.md) | Capacity changes need more evidence than one memory chart. |
 | [Your commit message should describe the diff, not your memory.](_articles/your-commit-message-should-describe-the-diff-not-your-memory.md) | Commit descriptions can drift from the staged changes as the work evolves. |
 | [A successful HTTP request does not mean your logs are safe.](_articles/a-successful-http-request-does-not-mean-your-logs-are-safe.md) | Log delivery needs a clear acceptance, acknowledgement, and recovery contract. |
 | [The most dangerous Kubernetes command is the one in the wrong context.](_articles/the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context.md) | Valid commands can still target the wrong cluster or namespace. |

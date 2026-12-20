@@ -7,6 +7,11 @@ const sources = import.meta.glob('../_articles/*.md', {
 });
 
 const topics = {
+  'your-terminal-remembers-the-directory-not-the-task': 'Agent workflows',
+  'your-dashboards-have-metrics-your-team-still-has-questions': 'Infrastructure',
+  'missing-metrics-are-not-zero-usage': 'Infrastructure',
+  'a-dashboard-you-cannot-share-becomes-another-silo': 'Infrastructure',
+  'a-memory-spike-is-a-symptom-not-a-diagnosis': 'Infrastructure',
   'your-commit-message-should-describe-the-diff-not-your-memory': 'Developer workflow',
   'a-successful-http-request-does-not-mean-your-logs-are-safe': 'Log pipelines',
   'the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context': 'Infrastructure',
@@ -34,4 +39,4 @@ export const articles = Object.entries(sources).map(([path, source]) => {
   };
 }).sort((a, b) => a.slug.localeCompare(b.slug));
 
-export const featured = articles.find(article => article.topic === 'Infrastructure') ?? articles[0];
+export const featured = articles.find(article => article.slug === 'your-cluster-is-healthy-your-users-are-still-waiting') ?? articles[0];
