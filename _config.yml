@@ -1,0 +1,22 @@
+title: Engineering from the problem outward
+description: Practical writing about operational problems, engineering decisions, and their tradeoffs.
+url: https://alejandrosanchezacosta.com
+baseurl: /blog
+lang: en
+markdown: kramdown
+collections:
+  articles:
+    output: true
+    permalink: /:name/
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+  - scope:
+      path: ""
+      type: articles
+    values:
+      layout: article
+exclude:
+  - README.md
