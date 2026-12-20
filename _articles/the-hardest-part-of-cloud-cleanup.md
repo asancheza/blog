@@ -43,6 +43,18 @@ Longer review windows reduce some risks but delay savings. Backups and soft-dele
 
 Make those tradeoffs visible rather than presenting cleanup as free money.
 
+## Turning the review into a workflow with CloudTidy
+
+[CloudTidy](https://github.com/asancheza/cloudtidy) puts a read-only review step between resource discovery and any cleanup decision.
+
+Start with its [public synthetic demo](https://alejandrosanchezacosta.com/cloudtidy/#demo) to understand the workflow. Filter by provider and resource type, inspect a candidate's evidence, mark it reviewed or dismissed, and export the report. These are example resources, not a scan of your accounts.
+
+For live inventory, run the separate backend locally or internally. Explicitly enable live mode and select the accounts, regions, providers, or Kubernetes contexts you intend to inspect. Use appropriately scoped read-only identities.
+
+Review lifecycle metadata and protection signals alongside your own dependency and retention checks. An unattached disk is a finding, not proof that its data is disposable. Marking a candidate reviewed does not approve deletion.
+
+CloudTidy does not delete cloud resources. Its optional GitHub workflow publishes an investigation issue after explicit administrator approval; it does not create an infrastructure deletion plan. Execute any eventual cleanup through your established change process, with a fresh state check and a recorded decision.
+
 ## Measure savings and safety
 
 Track realized cost changes alongside recovery incidents, false positives, and the time owners spend reviewing candidates. Account for retained backups and cleanup overhead.

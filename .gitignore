@@ -1,4 +1,5 @@
-_site/
-.jekyll-cache/
-.jekyll-metadata
+node_modules/
+dist/
+.prerender/
+.pages-deploy-*/
 .DS_Store

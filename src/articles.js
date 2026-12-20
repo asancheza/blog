@@ -1,0 +1,34 @@
+import { parse } from 'yaml';
+
+const sources = import.meta.glob('../_articles/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+const topics = {
+  'your-cluster-is-healthy-your-users-are-still-waiting': 'Infrastructure',
+  'more-agents-do-not-automatically-mean-less-work': 'Agent workflows',
+  'the-hardest-part-of-cloud-cleanup': 'Cloud operations',
+};
+
+export const articles = Object.entries(sources).map(([path, source]) => {
+  const slug = path.split('/').pop().replace(/\.md$/, '');
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!match) throw new Error(`Missing front matter: ${path}`);
+  const metadata = parse(match[1]);
+  if (typeof metadata.title !== 'string' || typeof metadata.description !== 'string') {
+    throw new Error(`Article requires a title and description: ${path}`);
+  }
+  return {
+    slug,
+    title: metadata.title,
+    description: metadata.description,
+    body: match[2],
+    topic: topics[slug] ?? 'Engineering',
+    minutes: Math.max(1, Math.ceil(match[2].split(/\s+/).length / 200)),
+    url: `/blog/${slug}/`,
+  };
+}).sort((a, b) => a.slug.localeCompare(b.slug));
+
+export const featured = articles.find(article => article.topic === 'Infrastructure') ?? articles[0];

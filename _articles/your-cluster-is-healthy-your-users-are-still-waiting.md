@@ -31,6 +31,18 @@ Capturing everything is not a free solution. High-cardinality labels can make me
 
 Prefer signals that answer a concrete operational question. Use bounded labels, deliberate sampling, and appropriate retention. Keep sensitive payloads out of routine telemetry.
 
+## Putting it into practice with KubeGraph
+
+For the workload-metrics part of the investigation, [KubeGraph](https://github.com/asancheza/kubegraph) provides a focused, read-only view of Prometheus data.
+
+Connect its backend to a trusted Prometheus endpoint. Filter to the affected namespace, find the workload's pods, and inspect their readiness, restart signals, and CPU or memory history over the relevant window. Compare reported requests and limits with observed usage.
+
+For a repeatable view, open **My dashboard -> New panel**, enter an appropriate PromQL query, preview it, and save the panel. The required metrics must exist in your datasource; installing Prometheus alone does not guarantee that.
+
+This helps test a specific hypothesis: did the affected workload show resource pressure or readiness changes around the failure? It does not trace requests, collect logs, or explain every dependency. Combine its metrics with your existing tracing and logging tools. An attention signal is a heuristic, not a diagnosis.
+
+The [public demo](https://alejandrosanchezacosta.com/kubegraph/) uses synthetic data. A live deployment needs a private, authenticated access layer; the preview does not provide authentication itself.
+
 ## What improvement looks like
 
 Evaluate the approach against representative failures. Record how long it takes to identify the broken dependency, how many systems an operator must consult, and whether the evidence supports the diagnosis.

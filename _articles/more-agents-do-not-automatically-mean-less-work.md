@@ -41,6 +41,18 @@ Agents should not silently expand scope or treat another agent's suggestion as u
 
 Those boundaries are not obstacles to autonomy. They make autonomy predictable.
 
+## A concrete execution layer with Agent Harbor
+
+Once assignments have clear boundaries, [Agent Harbor](https://github.com/asancheza/agent-harbor) can help manage the environments in which agents work. It is an execution control plane, not an automatic planner or a substitute for coordination.
+
+For a short, bounded task, create an appropriate sandbox, prepare the necessary files in its workspace, and open the agent's authenticated terminal. Keep the objective and completion criteria explicit. Use the command history and workspace files as evidence for the handoff, then verify the combined result separately.
+
+Stopping an instance preserves workspace files; deleting it destroys them. Export the deliverables you need before deleting an environment, and do not assume stopping is free: retained disk storage remains billable.
+
+The current MVP has important limits. Commands have a 120-second timeout, and the runtime's five-minute auto-sleep policy can interrupt longer autonomous work. It does not manage work leases or provide multi-tenant coordination. Use it for bounded sessions, not as a promise of unattended long-running execution.
+
+The [public site](https://alejandrosanchezacosta.com/agent-harbor/) explains the workflow. The functional control plane requires its own Node.js service, PostgreSQL, and a configured runtime provider; GitHub Pages does not run those components.
+
 ## Measure the whole job
 
 Compare end-to-end completion time, integration defects, duplicated effort, and human review time. Include the coordination work.
