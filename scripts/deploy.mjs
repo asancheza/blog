@@ -36,6 +36,7 @@ try {
   }
   gh(['api', `repos/${repo}/pages`, '--method', 'PUT',
     '-f', 'build_type=legacy', '-f', 'source[branch]=gh-pages', '-f', 'source[path]=/']);
+  gh(['api', `repos/${repo}/pages/builds`, '--method', 'POST']);
   console.log('Published build. GitHub Pages deployment may take a few minutes.');
 } finally {
   await rm(directory, { recursive: true, force: true });
