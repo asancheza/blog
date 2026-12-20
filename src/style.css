@@ -125,6 +125,8 @@ h1, h2, h3, p { margin-top: 0; }
 .prose a { color: #b1adff; text-decoration: underline; }
 .prose strong { color: #e5e5e6; font-weight: 600; }
 .prose code { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: #16171b; color: #d4d0ff; font-size: .85em; }
+.prose pre { max-width: 100%; overflow-x: auto; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: #111216; line-height: 1.7; }
+.prose pre code { padding: 0; border: 0; background: transparent; }
 .article-note { max-width: 660px; margin: 40px auto 0; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; line-height: 1.7; }
 .related { border-top: 1px solid var(--line); padding: 48px 0 80px; }
 .related h2 { margin-bottom: 28px; }

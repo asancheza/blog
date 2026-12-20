@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { articles, featured } from './articles.js';
 
-const categories = ['All writing', 'Infrastructure', 'Agent workflows', 'Cloud operations'];
+const categories = ['All writing', 'Infrastructure', 'Log pipelines', 'Agent workflows', 'Cloud operations', 'Developer workflow'];
 
 function Arrow() {
   return <span aria-hidden="true">{'\u2197'}</span>;
@@ -12,7 +12,27 @@ function Artwork({ topic, large = false }) {
   return (
     <div className={`artwork ${large ? 'artwork-large' : ''}`} data-topic={topic} aria-hidden="true">
       <div className="art-grid" />
-      {topic === 'Infrastructure' ? (
+      {topic === 'Developer workflow' ? (
+        <div className="system-map">
+          <span className="map-label">THE DIFF IS THE SOURCE OF TRUTH</span>
+          <div className="map-flow">
+            <span className="node"><i />Staged diff</span><b />
+            <span className="node"><i />Proposal</span><b />
+            <span className="node node-alert"><i />Review</span>
+          </div>
+          <div className="signal"><span className="signal-dot" />Your changes. Your decision to commit.</div>
+        </div>
+      ) : topic === 'Log pipelines' ? (
+        <div className="system-map">
+          <span className="map-label">ACCEPTED IS NOT THE WHOLE STORY</span>
+          <div className="map-flow">
+            <span className="node"><i />CRI files</span><b />
+            <span className="node"><i />Queue</span><b />
+            <span className="node node-alert"><i />HEC ACK</span>
+          </div>
+          <div className="signal"><span className="signal-dot" />Retries need a recovery contract.</div>
+        </div>
+      ) : topic === 'Infrastructure' ? (
         <div className="system-map">
           <span className="map-label">REQUEST PATH</span>
           <div className="map-flow">
@@ -88,7 +108,7 @@ function Home() {
       <section className="hero">
         <a className="edition" href="#writing"><span className="status-dot" />Engineering, without the pitch<span aria-hidden="true">&rarr;</span></a>
         <h1>Behind every tool,<br />there's a <span>better question.</span></h1>
-        <p>The problems worth solving. The decisions along the way.<br className="desktop-break" /> Notes on infrastructure, cloud, and working with agents.</p>
+        <p>The problems worth solving. The decisions along the way.<br className="desktop-break" /> Notes on infrastructure, log pipelines, cloud, and working with agents.</p>
         <div className="hero-bottom"><span className="mono">PROBLEM FIRST. ALWAYS.</span><a href="#writing">Explore the writing <span aria-hidden="true">&darr;</span></a></div>
       </section>
       <section className="featured-section" aria-labelledby="featured-heading">

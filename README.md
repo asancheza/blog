@@ -8,6 +8,9 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 | Article | The problem |
 | --- | --- |
+| [Your commit message should describe the diff, not your memory.](_articles/your-commit-message-should-describe-the-diff-not-your-memory.md) | Commit descriptions can drift from the staged changes as the work evolves. |
+| [A successful HTTP request does not mean your logs are safe.](_articles/a-successful-http-request-does-not-mean-your-logs-are-safe.md) | Log delivery needs a clear acceptance, acknowledgement, and recovery contract. |
+| [The most dangerous Kubernetes command is the one in the wrong context.](_articles/the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context.md) | Valid commands can still target the wrong cluster or namespace. |
 | [Your cluster is healthy. Your users are still waiting.](_articles/your-cluster-is-healthy-your-users-are-still-waiting.md) | Infrastructure health signals do not explain application failures. |
 | [More agents do not automatically mean less work.](_articles/more-agents-do-not-automatically-mean-less-work.md) | Parallel execution can create more coordination overhead than it removes. |
 | [The hardest part of cloud cleanup is deciding what is safe to delete.](_articles/the-hardest-part-of-cloud-cleanup.md) | Apparently unused resources may still carry operational dependencies. |

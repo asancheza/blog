@@ -37,6 +37,9 @@ test('unknown routes have a real recovery page', async () => {
 
 test('practical solutions name verified tools without promising unsupported automation', async () => {
   const cases = [
+    ['your-commit-message-should-describe-the-diff-not-your-memory', 'https://github.com/asancheza/git-friendly', 'this tool does not rewrite history'],
+    ['a-successful-http-request-does-not-mean-your-logs-are-safe', 'https://github.com/asancheza/kube-hec', 'Restart still replays retained batches and may duplicate events'],
+    ['the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context', 'https://github.com/asancheza/kube-commander', 'It does not replace Kubernetes authorization'],
     ['your-cluster-is-healthy-your-users-are-still-waiting', 'https://github.com/asancheza/kubegraph', 'It does not trace requests'],
     ['more-agents-do-not-automatically-mean-less-work', 'https://github.com/asancheza/agent-harbor', 'five-minute auto-sleep'],
     ['the-hardest-part-of-cloud-cleanup', 'https://github.com/asancheza/cloudtidy', 'CloudTidy does not delete cloud resources'],

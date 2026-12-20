@@ -7,6 +7,9 @@ const sources = import.meta.glob('../_articles/*.md', {
 });
 
 const topics = {
+  'your-commit-message-should-describe-the-diff-not-your-memory': 'Developer workflow',
+  'a-successful-http-request-does-not-mean-your-logs-are-safe': 'Log pipelines',
+  'the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context': 'Infrastructure',
   'your-cluster-is-healthy-your-users-are-still-waiting': 'Infrastructure',
   'more-agents-do-not-automatically-mean-less-work': 'Agent workflows',
   'the-hardest-part-of-cloud-cleanup': 'Cloud operations',
