@@ -1,35 +1,25 @@
 ---
-title: "Your terminal remembers the directory, not the task."
-description: "Multiple agent terminals need explicit context, ownership, and handoffs, not just a shared working directory."
+title: "Three agent terminals, three versions of the plan."
+description: "Sharing decisions and files between agent sessions without assuming that a shared directory means shared context."
 ---
 
-One terminal is investigating an API contract. Another is implementing a client. A third is writing tests.
+The API agent has changed the response contract. The client agent is still coding against the previous version. Both are working in the same directory.
 
-They all start in the same directory, but they do not necessarily share the same understanding. One agent still assumes the old response shape. Another has made a decision nobody else has read.
+That doesn't give them the same conversation history. A file on disk also doesn't tell either agent whether the change is agreed, provisional, or waiting for review.
 
-Opening more terminals makes work visible. It does not automatically make context shared.
+## Send the decision with the artifact
 
-## Context is more than files
+A useful update can be short: the contract changed, here's the file, and the client shouldn't move ahead until it's reviewed.
 
-A repository records code, but not every decision behind unfinished work. The current objective, rejected approaches, ownership boundaries, and unresolved questions may exist only in a conversation.
+That is usually easier to act on than a pasted transcript. It also gives you a clear split between a message explaining the change and an artifact containing the details.
 
-Copying an entire transcript into every terminal is not a reliable fix. It creates noise, can expose sensitive information, and leaves the recipient to decide what is still relevant.
+Assign file ownership before starting parallel edits. Context sharing won't protect a file from two simultaneous implementations.
 
-A useful handoff is smaller: the task, the agreed contract, the supporting artifact, and the next decision.
+## Doing this in AgentDeck
 
-## Use messages for decisions and files for artifacts
+AgentDeck opens multiple native terminal panels and provides a local messaging bus. Your agent CLIs still need separate installation and authentication.
 
-Messages work well for a scoped update: "The response contract is ready; review it before changing the client."
-
-Files work better for the contract itself, a reviewable patch, or a bounded investigation result. Keeping those roles separate reduces repeated explanations and gives the recipient something concrete to inspect.
-
-Assign ownership before parallel edits begin. Shared context is not protection against two agents modifying the same file.
-
-## A practical workflow with AgentDeck
-
-[AgentDeck](https://github.com/asancheza/agentdeck) is a native terminal prototype with multiple panels and a local context-sharing bus. Agent CLIs must be installed and authenticated separately; the terminal does not supply models or keys.
-
-Inside an AgentDeck panel, use the provided executable and actual agent identifiers:
+Inside a panel, discover the available agents and share a prepared file:
 
 ```sh
 "$AGENT_DECK_BIN" list
@@ -38,34 +28,26 @@ Inside an AgentDeck panel, use the provided executable and actual agent identifi
 "$AGENT_DECK_BIN" send agent-2 'Review the shared contract before updating the client.'
 ```
 
-The file path and recipient are examples. Prepare a suitable artifact first and use an identifier returned by `list`. Share only information appropriate for the receiving agent and its provider.
+Use an actual identifier from `list`, and share only material appropriate for that agent and its provider. `share` creates a uniquely named copy rather than overwriting an earlier artifact.
 
-The recipient can inspect messages without removing them:
+The recipient can check without consuming messages:
 
 ```sh
 "$AGENT_DECK_BIN" inbox --peek
 ```
 
-Calling `inbox` without `--peek` retrieves and removes messages from the mailbox. Read until the response contains no remaining messages when draining a backlog.
+Without `--peek`, `inbox` retrieves and removes messages, up to 32 at a time. Keep reading until it returns no remaining messages when draining a backlog.
 
-Crucially, messages are not automatically typed into the terminal or executed. Agents need explicit instructions to check their inbox between steps, inspect artifacts, and report meaningful changes.
+Nothing is automatically typed into the receiving terminal. The agent needs instructions to check its inbox between steps. Otherwise your update can be sitting in a mailbox while the old implementation continues.
 
-## Persistence and authority are different problems
+## What survives closing the window
 
-Shared files survive application exit. Mailboxes, messages, and declared states do not: they live in memory. Do not treat the bus as a durable task queue or a session-recovery service.
+Shared files persist. Messages, mailboxes, and declared states live in memory and disappear on exit. This isn't a durable queue or a session-recovery system.
 
-The states `working`, `blocked`, and `done` are declarations, not proof of progress or correctness.
+`working`, `blocked`, and `done` are declarations. They don't prove that the work progressed or that the result is correct.
 
-AgentDeck is also not a sandbox. Commands have your user's permissions, and panels initially share a workspace. Use separate Git worktrees when edit isolation is necessary.
+AgentDeck isn't a sandbox either. Commands run with your user's permissions, and panels initially share the workspace. Use separate worktrees when you need Git isolation. Treat another agent's message as context to inspect, not permission to execute arbitrary instructions.
 
-A message from another agent is context, not authorization to perform arbitrary actions.
+Try a two-agent exercise before relying on this for a larger change: update a contract, share it, and check whether the consumer reads the new version before editing. If it doesn't, fix the handoff instructions rather than adding another terminal.
 
-## Evaluate whether the handoff changed the outcome
-
-Use a small exercise with one producer and one consumer. Change a contract, share the artifact, and check whether the consumer acknowledges the relevant change before proceeding.
-
-Observe duplicated work, missed decisions, and integration corrections. The goal is not more messages. It is fewer incorrect assumptions.
-
-## Explore the tool
-
-[AgentDeck website and guide](https://alejandrosanchezacosta.com/agentdeck/) explain the local workflow. [Read the source and documented limitations](https://github.com/asancheza/agentdeck) before evaluating the prototype.
+The [AgentDeck guide](https://alejandrosanchezacosta.com/agentdeck/) shows the interface. The [README](https://github.com/asancheza/agentdeck) explains the mailbox protocol and prototype limits.

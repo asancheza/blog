@@ -1,51 +1,41 @@
 ---
-title: "A successful HTTP request does not mean your logs are safe."
-description: "Sending container logs to Splunk means handling fragments, backpressure, retries, and the gap between acceptance and indexing."
+title: "What happens to your logs when Splunk stops accepting them?"
+description: "CRI fragments, full queues, restarts, and the difference between HEC acceptance and indexer acknowledgement."
 ---
 
-Your application writes an error. The forwarding agent sends a request. The receiver responds successfully.
+The interesting part of a log forwarder isn't the first successful request. It's what happens when the receiver slows down and the application keeps writing.
 
-Later, the event is missing from the search that matters.
+Where do the next events go? What survives a restart? Which files can rotate away before they're read? These questions matter more than a healthy process or a reassuring HTTP status.
 
-There are several possible explanations: the event was filtered, its timestamp put it outside the search window, its metadata sent it to a different index, or the pipeline never confirmed the delivery stage you assumed it did.
+## First, agree on what an event is
 
-Reliable log forwarding starts by defining what "sent" actually means.
+CRI container logs can split one message across partial fragments. Sending each physical line as an event can leave you searching broken JSON or half a message.
 
-## A log line is not always an event
+The forwarder needs to reassemble the fragments, keep stdout and stderr separate, and preserve the event's timestamp. If it promises restart recovery, unfinished fragments need somewhere durable to live.
 
-Container runtimes can split messages into CRI partial fragments. Treating every physical line as a complete event can produce broken JSON, incomplete messages, and confusing searches.
+That still isn't application multiline parsing. A stack trace written as several complete messages is a separate problem.
 
-Reassembly needs to distinguish stdout from stderr and preserve the intended event timestamp. An unfinished fragment must also survive a restart if the pipeline is supposed to recover it.
+Metadata deserves the same attention. An event can reach Splunk and still appear missing because its timestamp, index, or sourcetype doesn't match the search.
 
-This is not the same as application multiline parsing. Reassembling runtime fragments does not automatically join a stack trace written as several independent messages.
+## The queue only protects what reached it
 
-## The destination can be slower than the application
+kube-hec handles a narrow pipeline: CRI files to one Splunk HEC destination. A SQLite transaction stores input offsets, unfinished fragments, and outbound events together.
 
-During a receiver outage, applications may continue producing logs. Retrying without a bounded queue can exhaust memory; discarding failed batches loses evidence exactly when it may be most useful.
+When its configured buffer fills, ingestion pauses. That avoids committing a record it can't retain, but the source files must stay available. If external rotation deletes unread data, no queue can recover it.
 
-A local durable queue gives the pipeline somewhere to wait. But the queue and the unread source files form one recovery system. If rotation removes a file before ingestion resumes, a persistent queue cannot recover records it never read.
+Keep the state volume across container replacements. Budget for the database, WAL, compression buffers, and runtime memory too; the queued-payload limit is not a container memory limit.
 
-Size the queue and source retention together. Include database overhead, compression buffers, and the container's memory budget rather than treating a payload limit as an RSS limit.
+## Accepted, acknowledged, and duplicated
 
-## Acceptance is a delivery boundary, not a universal guarantee
+By default, kube-hec removes a batch after HTTP success and HEC `code: 0`. Optional `--indexer-acks` waits for explicit indexer acknowledgement and requires a suitably configured Splunk token.
 
-For Splunk's HTTP Event Collector, successful HTTP transport alone is not enough. The client also needs to inspect the HEC response.
+In acknowledgement mode, a missing acknowledgement or permanent rejection doesn't quietly fall back to acceptance.
 
-Even HEC acceptance is different from waiting for an explicitly confirmed indexer acknowledgement. And neither should be casually described as exactly-once delivery.
+Neither mode is exactly once. If the process crashes after remote acceptance but before local deletion, the retained batch can be replayed. That tradeoff needs to be understood by anyone counting events downstream.
 
-Consider a crash after remote acceptance but before local queue deletion. Replaying the retained batch may create duplicates. Keeping the batch protects against loss at that boundary, but it does not make replay invisible.
+## Trying it against a test destination
 
-Choose the delivery contract deliberately and make its consequences visible to downstream consumers.
-
-## A focused implementation with kube-hec
-
-[kube-hec](https://github.com/asancheza/kube-hec) is an evaluation prototype for a narrow pipeline: CRI container files to one Splunk HEC destination.
-
-Its SQLite transaction commits input offsets, unfinished fragments, and outbound events together. The sender retains batches until HTTP success and HEC `code: 0`; optional `--indexer-acks` requires explicit acknowledgement before deletion.
-
-With acknowledgement mode enabled, the Splunk token must be configured appropriately. Missing acknowledgements and permanent rejection do not silently fall back to acceptance. Restart still replays retained batches and may duplicate events.
-
-To evaluate the implementation, build from its public source and configure a test destination:
+From the public source repository:
 
 ```sh
 cargo build --release --locked
@@ -57,18 +47,12 @@ export SPLUNK_TOKEN_FILE=/run/secrets/hec-token
   --state-dir /var/lib/kube-hec
 ```
 
-The hostname is a placeholder. Supply your approved HTTPS endpoint and mount a real token file securely; do not put the token in command-line arguments. Retain the state volume across container replacements.
+The hostname is deliberately a placeholder. Use your approved HTTPS endpoint and a securely mounted token file. Don't put the token in command-line arguments.
 
-The [project website](https://alejandrosanchezacosta.com/kube-hec/) explains the contract and evaluation results. It is a static website, not a running collector or a connection to Splunk.
+Test with sanitized fixtures: split CRI messages, a slow receiver, a restart with queued events, and rotation while ingestion is paused. Check the destination for missing and duplicated events, not just the collector's exit status.
 
-## Test the failure paths before choosing the agent
+kube-hec is an evaluation prototype, not a general Fluent Bit replacement. It doesn't handle arbitrary inputs, multiple destinations, or general application multiline parsing. Its redaction isn't a complete sensitive-data policy; unfinished fragments can retain original input in local state.
 
-Use sanitized fixtures to check CRI reassembly, timestamps, metadata, selection rules, and redaction. Then test a slow receiver, temporary failures, process restarts, queue saturation, and rotation.
+Vector or Fluent Bit may fit your existing pipeline better. The case for a specialized forwarder depends on this particular contract, not on the language it's written in.
 
-Verify what reaches the destination, not just whether the forwarding process exits successfully. Inspect duplicates and missing records explicitly. Keep verification logs free of real credentials and sensitive payloads.
-
-The prototype does not support arbitrary inputs, multiple destinations, or general application multiline parsing. Its redaction is not a complete sensitive-data policy, and unfinished fragments can still contain original input in local state.
-
-Vector and Fluent Bit remain sensible choices for broader pipelines. A specialized implementation is worth evaluating when its exact contract fits; a narrow benchmark is not enough reason to replace a production agent.
-
-The outcome to optimize is a dependable path from the original event to usable evidence, with a recovery story you can explain.
+The [kube-hec website](https://alejandrosanchezacosta.com/kube-hec/) explains the pipeline; the [source and recovery documentation](https://github.com/asancheza/kube-hec) spell out its limits.

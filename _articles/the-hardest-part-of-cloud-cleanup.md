@@ -1,62 +1,38 @@
 ---
-title: "The hardest part of cloud cleanup is deciding what is safe to delete."
-description: "Why cloud cleanup needs ownership, dependency checks, and explicit safeguards before deletion."
+title: "That unattached disk might still be somebody's recovery plan."
+description: "A read-only cleanup review before the expensive part: deciding what can actually go."
 ---
 
-A cloud inventory contains disks without attachments, old snapshots, idle addresses, and environments with no recent traffic.
+An unattached disk looks like an easy cleanup candidate until somebody explains why they kept it. It might hold the data needed for a rollback. An old snapshot might be there for a retention requirement rather than because anyone forgot it.
 
-Deleting them looks like an easy saving.
+Age and low activity are good reasons to ask questions. They aren't enough to answer them.
 
-But an unattached disk might be a recovery asset. An old snapshot might satisfy a retention requirement. A quiet environment might support an infrequent business process.
+## The missing field is often the explanation
 
-Low activity is evidence to investigate, not permission to delete.
+Ownership changes. Temporary environments stay around. A label says `preview`, but nobody remembers which workflow created the resource.
 
-## Missing context creates risk
+Collect the owner, lifecycle metadata, protection settings, dependencies, and retention requirements before proposing deletion. If the owner is missing, you have an ownership problem to resolve, not a reason to skip review.
 
-Resources often outlive the workflows that created them. Ownership changes, temporary environments become permanent, and the reason for keeping an asset disappears from its metadata.
+Recovery needs checking too. A snapshot isn't a universal undo button, and retaining one may continue to cost money.
 
-A cleanup job can identify candidates quickly. Determining whether those candidates are unnecessary is a different problem.
+## Reviewing candidates in CloudTidy
 
-The distinction matters because a cheap resource can still have an expensive failure mode.
+CloudTidy provides a local, read-only review application. Filter a report by provider or resource type, inspect the evidence, and mark a candidate reviewed or dismissed. You can export the report for the next step in your change process.
 
-## Start with an inventory, not a deletion loop
+The public demo uses synthetic resources. It doesn't scan your accounts.
 
-For each candidate, collect the information needed for a decision: owner, age, activity over an appropriate window, dependencies, retention requirements, and expected cost.
+Live inventory requires the separate backend and explicitly selected providers, accounts, regions, or Kubernetes contexts. Use scoped read-only identities. Don't assume that configuring one provider means every environment has been inspected.
 
-Treat incomplete evidence explicitly. A missing owner should create an ownership question, not automatically make a resource disposable.
+An unattached volume is still a finding, not proof that its data is disposable. The same applies to an unassociated address or a load balancer with no target groups.
 
-Use multiple signals. Absence of traffic alone may miss seasonal use. Absence of an attachment alone may miss a recovery plan.
+## Reviewed doesn't mean approved
 
-## Separate discovery from execution
+CloudTidy doesn't delete cloud resources. Its optional GitHub workflow publishes an investigation issue after explicit administrator approval; it doesn't generate a deletion plan or apply infrastructure changes.
 
-First produce a reviewable report explaining why each resource was selected. Apply policy exclusions and obtain the approvals required for the proposed action.
+That separation gives the owner somewhere to resolve the questions before an operation becomes irreversible.
 
-Where the resource supports it, consider a reversible intermediate step. Verify that recovery is actually possible; a snapshot is not a universal undo button.
+Once deletion is approved through your normal process, recheck the current resource state. A dependency may have appeared since the report was collected. Record the operation's result, including failures.
 
-Immediately before execution, recheck the resource's current state. A candidate may have acquired a dependency since the inventory was collected.
+When reporting savings, account for retained backups and the work of reviewing candidates. A resource removed from an inventory isn't automatically a saving on the next bill.
 
-Record actions and surface failures. Do not report a deletion as successful merely because it was requested.
-
-## Cleanup has costs too
-
-Longer review windows reduce some risks but delay savings. Backups and soft-deletion periods may retain charges. Ownership review requires human time.
-
-Make those tradeoffs visible rather than presenting cleanup as free money.
-
-## Turning the review into a workflow with CloudTidy
-
-[CloudTidy](https://github.com/asancheza/cloudtidy) puts a read-only review step between resource discovery and any cleanup decision.
-
-Start with its [public synthetic demo](https://alejandrosanchezacosta.com/cloudtidy/#demo) to understand the workflow. Filter by provider and resource type, inspect a candidate's evidence, mark it reviewed or dismissed, and export the report. These are example resources, not a scan of your accounts.
-
-For live inventory, run the separate backend locally or internally. Explicitly enable live mode and select the accounts, regions, providers, or Kubernetes contexts you intend to inspect. Use appropriately scoped read-only identities.
-
-Review lifecycle metadata and protection signals alongside your own dependency and retention checks. An unattached disk is a finding, not proof that its data is disposable. Marking a candidate reviewed does not approve deletion.
-
-CloudTidy does not delete cloud resources. Its optional GitHub workflow publishes an investigation issue after explicit administrator approval; it does not create an infrastructure deletion plan. Execute any eventual cleanup through your established change process, with a fresh state check and a recorded decision.
-
-## Measure savings and safety
-
-Track realized cost changes alongside recovery incidents, false positives, and the time owners spend reviewing candidates. Account for retained backups and cleanup overhead.
-
-The goal is not to delete the most resources. It is to reduce unnecessary cost without removing the context and safeguards that keep a system dependable.
+Try the [CloudTidy demo](https://alejandrosanchezacosta.com/cloudtidy/#demo) for the review flow. The [repository documentation](https://github.com/asancheza/cloudtidy) lists live coverage, permissions, and unsupported checks.

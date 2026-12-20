@@ -80,7 +80,7 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div><a href="https://alejandrosanchezacosta.com">Alejandro Sanchez Acosta</a><span>Notes from the engineering side.</span></div>
-      <p>Illustrative examples. No product pitches.</p>
+      <p>Examples are illustrative; demos use synthetic data.</p>
       <a href="/opensource/">Explore open source <Arrow /></a>
     </footer>
   );
@@ -106,10 +106,10 @@ function Home() {
   return (
     <>
       <section className="hero">
-        <a className="edition" href="#writing"><span className="status-dot" />Engineering, without the pitch<span aria-hidden="true">&rarr;</span></a>
-        <h1>Behind every tool,<br />there's a <span>better question.</span></h1>
-        <p>The problems worth solving. The decisions along the way.<br className="desktop-break" /> Notes on infrastructure, log pipelines, cloud, and working with agents.</p>
-        <div className="hero-bottom"><span className="mono">PROBLEM FIRST. ALWAYS.</span><a href="#writing">Explore the writing <span aria-hidden="true">&darr;</span></a></div>
+        <a className="edition" href="#writing"><span className="status-dot" />From the engineering notebook<span aria-hidden="true">&rarr;</span></a>
+        <h1>Notes on building<br />and <span>running software.</span></h1>
+        <p>Kubernetes, log delivery, cloud operations, and agent workflows.<br className="desktop-break" /> What to check, what to try, and where the tools fall short.</p>
+        <div className="hero-bottom"><span className="mono">KUBERNETES / CLOUD / DEVELOPMENT</span><a href="#writing">Browse the articles <span aria-hidden="true">&darr;</span></a></div>
       </section>
       <section className="featured-section" aria-labelledby="featured-heading">
         <a className="featured-art" href={featured.url} aria-label={`Read ${featured.title}`}><Artwork topic={featured.topic} large /></a>
@@ -117,19 +117,19 @@ function Home() {
           <p className="eyebrow" id="featured-heading"><span className="status-dot" />THE FEATURED STORY</p>
           <div className="article-meta"><span>{featured.topic}</span><span>{featured.minutes} min read</span></div>
           <h2><a href={featured.url}>{featured.title}</a></h2>
-          <p>A green dashboard isn't the same as a good user experience. Follow the request, not just the status lights.</p>
+          <p>{featured.description}</p>
           <a className="button" href={featured.url}>Read the story <span aria-hidden="true">&rarr;</span></a>
         </div>
       </section>
       <section className="writing-section" id="writing" aria-labelledby="writing-heading">
-        <div className="section-heading"><div><p className="eyebrow">THE NOTEBOOK</p><h2 id="writing-heading">Ideas, not announcements.</h2></div><p>Less about what we built.<br />More about why it matters.</p></div>
+        <div className="section-heading"><div><p className="eyebrow">THE NOTEBOOK</p><h2 id="writing-heading">Articles</h2></div><p>Practical notes and walkthroughs.<br />With links to the source.</p></div>
         <div className="filter-bar">
           <div className="filters" role="group" aria-label="Filter articles by topic">{categories.map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
           <span className="article-count" role="status" aria-live="polite">{visible.length} {visible.length === 1 ? 'article' : 'articles'}</span>
         </div>
         <div className="article-grid">{visible.map(article => <ArticleCard key={article.slug} article={article} />)}</div>
       </section>
-      <section className="closing"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><h2>Good engineering starts<br />with understanding the problem.</h2><a href="/opensource/">See the projects behind the questions <Arrow /></a></section>
+      <section className="closing"><span className="brand-mark" aria-hidden="true"><i /><i /><i /></span><h2>Projects mentioned<br />in these notes.</h2><a href="/opensource/">Browse open source projects <Arrow /></a></section>
     </>
   );
 }
@@ -142,9 +142,8 @@ function Article({ article }) {
         <header className="article-heading"><a className="back-link" href="/blog/"><span aria-hidden="true">&larr;</span> All writing</a><div className="article-meta"><span>{article.topic}</span><span>{article.minutes} min read</span></div><h1>{article.title}</h1><p className="article-deck">{article.description}</p><span className="byline">By Alejandro Sanchez Acosta</span></header>
         <Artwork topic={article.topic} large />
         <div className="prose"><ReactMarkdown>{article.body}</ReactMarkdown></div>
-        <div className="article-note">An illustrative engineering scenario, not an account of a real deployment.</div>
       </article>
-      <section className="related" aria-labelledby="related-heading"><p className="eyebrow">KEEP EXPLORING</p><h2 id="related-heading">Another problem. Another perspective.</h2><div className="article-grid">{related.map(item => <ArticleCard key={item.slug} article={item} />)}</div></section>
+      <section className="related" aria-labelledby="related-heading"><p className="eyebrow">RELATED READING</p><h2 id="related-heading">More from the notebook</h2><div className="article-grid">{related.map(item => <ArticleCard key={item.slug} article={item} />)}</div></section>
     </>
   );
 }

@@ -1,37 +1,25 @@
 ---
-title: "A memory spike is a symptom, not a diagnosis."
-description: "Compare workload memory history, reported limits, and restart evidence before deciding that more capacity is the fix."
+title: "Before raising a pod's memory limit."
+description: "A few checks to make before treating a memory spike as a capacity problem."
 ---
 
-A pod's memory usage rises. The immediate proposal is to increase its limit.
+Raising a memory limit is an easy change to propose. Explaining why it will help takes longer.
 
-That might be appropriate. It might also hide a leak, miss a workload shift, or respond to a short-lived allocation that never threatened availability.
+A pod might be building a cache, handling a larger batch, or retaining objects it should have released. Those cases can produce similar-looking charts and need different fixes. A single peak doesn't tell you which one you're dealing with.
 
-The chart gives you a symptom. The decision needs more evidence.
+## Look either side of the peak
 
-## Put the spike in context
+Start with the affected pod, rather than a namespace total. Check whether memory returns to its previous level, climbs steadily, or repeats the same pattern.
 
-Identify the affected pod and workload, then compare the observation with a longer window. Is usage growing continuously, repeating at regular intervals, or returning to a stable baseline?
+Then compare the timing with restarts and workload changes. If a restart happened nearby, inspect the actual termination reason with your Kubernetes tools. A metrics graph doesn't establish that the container was killed for exceeding its memory limit.
 
-Look for changes in workload behavior and restart signals around the same time. A restart near the spike is worth investigating, but correlation alone does not prove an out-of-memory termination.
+Requests and limits also need to be read separately. The request affects scheduling; it isn't the boundary at which a container is killed. Pod totals can be misleading when some containers have limits and others don't.
 
-Check the actual termination reason through your Kubernetes inspection workflow. A metrics explorer is not a substitute for that evidence.
+## A useful view in KubeGraph
 
-## Requests and limits answer different questions
+Select the namespace and pod, then compare memory history over the available 1h, 6h, 24h, or 7d windows. Keep an eye on gaps as well as peaks.
 
-A memory request influences scheduling. A reported limit provides another boundary for interpreting usage.
-
-Neither tells you why the application allocated memory. Increasing a request does not automatically address termination risk, and increasing a limit can move the problem rather than solve it.
-
-Pod-level totals also need care when containers have different limit configurations. A total of reported limits may omit an unlimited container, making a simple usage-to-limit comparison misleading.
-
-## Investigating with KubeGraph
-
-[KubeGraph](https://github.com/asancheza/kubegraph) lets you inspect pod memory history and reported requests or limits over 1h, 6h, 24h, and 7d windows.
-
-Start with the affected namespace, select a pod, and compare the trend across more than one window. Preserve gaps and unknown values instead of treating them as a low baseline.
-
-For a custom view, open **My dashboard -> New panel** and preview an illustrative query such as:
+For a custom panel, open **My dashboard -> New panel** and try a query like this:
 
 ```promql
 sum by (pod) (
@@ -43,26 +31,16 @@ sum by (pod) (
 )
 ```
 
-Use the namespace and container labels from your own datasource, and check for duplicated collection series. Select lines and the bytes unit; KubeGraph renders bytes as MiB.
+Replace `payments` with your namespace and check your collector's labels. Duplicated collection series can inflate the result. Choose lines and the bytes unit; the interface displays bytes as MiB.
 
-Working-set memory is the metric being observed here, not a complete application heap profile. A Java heap, runtime allocator, cache, and process-level memory investigation may require other instrumentation.
+This is working-set memory. It isn't a heap profile, and it won't tell you which objects an application is retaining.
 
-## A bounded chart cannot show every peak
+## The longer window can hide the detail
 
-The history view returns at most 361 points per series. Longer windows use bounded sampling, so the displayed curve is not a complete record of every short-lived peak.
+KubeGraph's history is bounded to 361 points per series. A seven-day graph is therefore not a record of every brief peak. If a short interval matters, narrow the window and check the resolution available in Prometheus.
 
-If the conclusion depends on a narrow interval, inspect a shorter window and the underlying datasource's available resolution. Do not claim a transient event never happened because a coarse graph did not display it.
+The same caution applies to the attention indicator. A threshold can point you toward a pod worth inspecting, but it isn't a recommended memory setting.
 
-Similarly, an attention threshold is a prompt to investigate, not a universal capacity recommendation.
+If usage has genuinely grown with the workload, review capacity and scheduling constraints. If it keeps climbing under similar load, investigate the application before making the limit larger. If the relevant samples are missing, you don't yet have enough evidence for either conclusion.
 
-## Change capacity only after naming the hypothesis
-
-If the evidence supports legitimate sustained growth, evaluate a capacity change against scheduling and node constraints.
-
-If the evidence suggests a leak or unusual workload behavior, investigate the application. If the data is incomplete, fix the observation gap first.
-
-For any change, compare the same workload under an appropriate before-and-after window. Record unresolved uncertainty rather than declaring a fix because the chart looks calmer.
-
-## Explore the tool
-
-[Explore KubeGraph's metrics interface](https://alejandrosanchezacosta.com/kubegraph/). [Read the metric sources, sampling bounds, and deployment guidance](https://github.com/asancheza/kubegraph) before relying on a live investigation.
+[Open KubeGraph](https://alejandrosanchezacosta.com/kubegraph/). Its [documentation](https://github.com/asancheza/kubegraph) covers the metric sources, sampling limits, and private deployment requirements.

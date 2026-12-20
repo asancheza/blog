@@ -1,37 +1,21 @@
 ---
-title: "Your dashboards have metrics. Your team still has questions."
-description: "Start monitoring investigations with a workload and a hypothesis, then build the smallest view that can test it."
+title: "Which graph answers the question?"
+description: "Building a small workload investigation view instead of opening every dashboard."
 ---
 
-There are charts for nodes, pods, namespaces, and half a dozen platform components. Yet an operator still cannot answer a simple question: which workload changed when the application became slow?
+A node chart, a namespace total, and a pod chart can all be correct while leaving you unsure what changed. They're grouped by infrastructure, but your question is about an application.
 
-The dashboard collection is comprehensive. The investigation is not focused.
+Start smaller: which workload was affected, during which interval, and what explanation are you trying to check?
 
-More graphs do not help if nobody knows which question each graph is meant to answer.
+For example, "Did these pods use more CPU when the requests slowed down?" is a question a metrics view can help answer. "Why is the application broken?" is too broad for one graph.
 
-## Start with a testable hypothesis
+## Keep the view close to the workload
 
-Choose an affected workload and a time window. Ask whether its pods showed resource pressure, readiness changes, or restarts around the symptom.
+In KubeGraph, filter to the namespace, group by workload owner, and select a pod. Compare current usage with its history and reported requests or limits.
 
-Each answer should narrow the investigation. A CPU increase may justify examining workload behavior; it does not establish why a request failed. Stable CPU does not rule out a downstream timeout.
+Don't treat the request as a failure threshold. Don't fill missing samples with a zero so the chart looks complete.
 
-Keep the scope small enough to compare observations without losing the original question.
-
-## Put the right signals next to each other
-
-Current usage helps identify what is happening now. History helps locate when behavior changed. Reported requests and limits provide context, but requests are allocations, not failure thresholds.
-
-Missing signals must remain visible. An empty chart should not become a convenient substitute for evidence that the workload was healthy.
-
-The result should be an investigation view, not another permanent dashboard assembled without a purpose.
-
-## Building a focused view with KubeGraph
-
-[KubeGraph](https://github.com/asancheza/kubegraph) provides read-only Kubernetes metrics exploration over a configured Prometheus datasource.
-
-Filter the inventory to the relevant namespace, group by workload owner, and select an affected pod. Inspect CPU and memory history alongside reported requests and limits. Compare the chosen window with the timing of the user-visible symptom.
-
-For a repeatable question, open **My dashboard -> New panel** and create a PromQL panel. For example, this illustrative query groups CPU usage by pod:
+For a repeatable CPU view, open **My dashboard -> New panel** and preview a query such as:
 
 ```promql
 sum by (pod) (
@@ -43,24 +27,18 @@ sum by (pod) (
 )
 ```
 
-Use the actual namespace and labels in your datasource. Check that the container series represent the workloads you intend to include and are not duplicated by your collection setup.
+Change the namespace to yours and inspect the labels in your datasource. The container series need to represent the workloads you mean to include, without duplicate collection series.
 
-Select a lines visualization, set the unit to cores, and preview before saving. This tests a resource-use hypothesis; it does not measure request latency.
+Choose lines and cores. The result is CPU usage, not latency. A similar-looking rise in two charts is a lead to investigate, not proof of cause.
 
-## A smaller view still has limits
+## Check the query's cost as well
 
-KubeGraph does not collect metrics itself. Its documented workload views require the relevant kube-state-metrics and kubelet/cAdvisor series.
+Custom KubeGraph panels return at most 50 series and 361 points per series. Aggregate before requesting a large result. Those response limits don't prevent an expensive PromQL evaluation upstream.
 
-Custom panels are bounded to 50 returned series and 361 points per series. Aggregate deliberately: a response cap does not make an expensive upstream query cheap.
+The app doesn't collect metrics itself. Its workload views need the documented kube-state-metrics and kubelet/cAdvisor series. The public demo only previews supplied templates against synthetic data; arbitrary queries need a live datasource.
 
-The public demo uses synthetic data and only previews the provided templates. Test arbitrary queries against a trusted live datasource in a private deployment behind authentication.
+Keep that live deployment private and behind authentication. Metrics can reveal more about an environment than a public dashboard should.
 
-## Know when to leave the metrics view
+If the workload's resource history doesn't support your hypothesis, stop there and try a different one. A downstream timeout belongs in a different investigation. A smaller set of charts is useful precisely because it's easier to tell when they've stopped helping.
 
-If the evidence does not support a resource-pressure explanation, change the hypothesis. Move to tracing, application logs, or dependency-specific evidence.
-
-Measure improvement by whether an operator can rule hypotheses in or out with less navigation. Do not equate a new chart with a resolved incident.
-
-## Explore the tool
-
-[Explore KubeGraph and its synthetic demo](https://alejandrosanchezacosta.com/kubegraph/). [Read the setup, query, and deployment documentation](https://github.com/asancheza/kubegraph) before connecting a real datasource.
+The [KubeGraph website](https://alejandrosanchezacosta.com/kubegraph/) shows the panel workflow. Its [documentation](https://github.com/asancheza/kubegraph) covers queries, collectors, and deployment.

@@ -1,37 +1,25 @@
 ---
-title: "Your commit message should describe the diff, not your memory."
-description: "Keeping commit messages aligned with staged changes makes history more useful, without handing over control of what gets committed."
+title: "The commit changed. Did the message?"
+description: "Writing a commit message from the staged diff after the work has moved beyond the original fix."
 ---
 
-You start with a small fix. Then you add validation, adjust a test, and change an error message.
+The first change was a validation check. Then came a test, a renamed error, and an adjustment to the caller. The message you drafted an hour ago still says "add validation."
 
-By the time you commit, the description in your head still reflects the first version of the work.
+It isn't entirely wrong. It just leaves the next reader to discover the rest.
 
-The result might be `update files`, or a more specific message that describes changes no longer present in the final diff. Both make the next investigation harder.
+## Read what's staged
 
-A useful commit message needs to stay aligned with the changes actually being recorded.
+The commit records the index, not everything in your editor. Check `git diff --cached` before describing the work.
 
-## History is an interface for future readers
+If the staged changes contain unrelated tasks, split them. A carefully worded subject won't make an incoherent commit easier to review.
 
-Commit messages help someone understand a change without reconstructing the entire development session. They appear in reviews, searches, release workflows, and incident investigations.
+Conventional Commit prefixes help with consistency, but accuracy matters more. Don't label something a fix because it sounds better, or claim tests passed because the diff adds a test file.
 
-Structure helps, but a Conventional Commit prefix is not a substitute for accuracy. A beautifully formatted message can still claim the wrong behavior, invent a motivation, or describe an entire working directory when only part of it is staged.
+## Using Git Friendly for a draft
 
-The source of truth is the staged diff. The explanation should make that diff easier to understand, not compete with it.
+Git Friendly is a Bash command that sends staged changes to an existing AI CLI and proposes an English Conventional Commit message.
 
-## Preparing the change and describing it are separate decisions
-
-First decide which files and hunks belong in the commit. Inspect what is staged and what remains outside it.
-
-Only then draft the message. If unrelated concerns are bundled together, a better sentence will not make the commit coherent. Split the changes before polishing their description.
-
-Keep the subject focused on the meaningful outcome. Add a body when it explains a non-obvious reason or a tradeoff. Do not claim tests passed unless there is evidence, and do not infer business intent from a diff alone.
-
-## A proposal based on the current diff
-
-[Git Friendly](https://github.com/asancheza/git-friendly) is a small Bash command that asks an existing AI CLI to propose an English Conventional Commit message from staged changes.
-
-Once installed and configured, the workflow is deliberately explicit:
+Once installed, prepare the files deliberately:
 
 ```sh
 git add path/to/file
@@ -39,34 +27,20 @@ git diff --cached
 git friendly --preview
 ```
 
-Choose your actual paths instead of staging everything by habit. Review the staged summary before approving transmission to the selected provider. Preview mode generates a proposal without committing.
+`--preview` generates a proposal without committing. Review the staged summary before approving transmission to the provider, then compare the draft with the actual changes.
 
-For the interactive commit workflow, run:
+For the interactive commit flow, run `git friendly`. You can commit, edit the message in your configured Git editor, or cancel. The tool doesn't stage extra files, push, or amend an existing commit. Normal Git hooks and signing settings still apply.
 
-```sh
-git friendly
-```
+It checks whether the index or HEAD changed before committing, so a draft isn't quietly applied to a different snapshot.
 
-Review the proposed message, then commit, edit it in your configured Git editor, or cancel. The tool never stages additional files, pushes, or amends existing commits. Normal Git hooks and signing settings still apply.
+## There are two reviews here
 
-It also checks for changes to the index or HEAD before committing. That matters because a message generated for one snapshot should not quietly be used for a different one.
+First, decide whether the diff can be sent to the provider at all. The command runs locally, but inference happens in the cloud. Don't approve secrets or confidential code; your provider's data handling and billing policies apply.
 
-The [public website and guide](https://alejandrosanchezacosta.com/git-friendly/) explain installation and usage. The site does not read your repository or generate messages in the browser.
+Second, review the wording. A plausible explanation can still invent a motivation or omit a material change.
 
-## Local command does not mean local inference
+The tool rejects diffs over 60,000 bytes rather than truncating them, and provider errors don't trigger a silent switch to another service. Those limits don't make the generated message correct.
 
-The command runs locally, but the selected AI provider processes the diff in the cloud after confirmation.
+If a published commit already has the wrong description, correcting it is a separate history-changing operation. Git Friendly doesn't do that for you.
 
-Do not approve transmission of secrets or confidential code. Review your provider's data handling and billing policies. An authenticated CLI does not make every repository appropriate to send.
-
-The implementation rejects diffs over 60,000 bytes instead of silently truncating them, and provider errors remain visible rather than triggering an undisclosed fallback. Those boundaries protect the workflow, but they do not guarantee that the generated explanation is correct.
-
-Human review remains necessary. A model can produce a plausible reason that the diff does not support.
-
-## Better wording cannot fix a poorly scoped commit
-
-Evaluate proposals against the staged changes. Check whether the subject captures the actual outcome, whether the body introduces unsupported claims, and whether important changes are omitted.
-
-For an existing commit whose description is wrong, this tool does not rewrite history. Any amendment is a separate Git operation with its own collaboration implications, especially after publication.
-
-The goal is not to automate the final keystroke. It is to leave an accurate, readable record while keeping control over the content, the provider, and the decision to commit.
+The [Git Friendly guide](https://alejandrosanchezacosta.com/git-friendly/) explains installation and review controls. The [repository](https://github.com/asancheza/git-friendly) documents what is sent to the provider and what the command refuses to do.

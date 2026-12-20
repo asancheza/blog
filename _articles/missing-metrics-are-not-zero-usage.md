@@ -1,62 +1,40 @@
 ---
-title: "Missing metrics are not zero usage."
-description: "Absent samples, stale observations, and query failures must stay distinguishable from a measured zero."
+title: "An empty chart isn't a measurement of zero."
+description: "How to tell a quiet workload from a missing series, an old sample, or a failed query."
 ---
 
-A memory chart is empty. Someone concludes that the workload is using no memory.
+A blank memory chart is easy to misread. Perhaps the pod isn't doing anything. Perhaps the collector stopped scraping it. Perhaps the query says `payment` and the namespace is `payments`.
 
-But the collector might not be scraping the target. The namespace filter might be wrong. The metric might not exist in that installation.
+Those possibilities shouldn't all turn into a zero on the dashboard.
 
-Absence of evidence has just become a reassuring number.
+Zero is a value returned by a measurement. An absent series is a different result. So is an old sample, and so is a failed request.
 
-## Zero is an observation
+## Check the query before explaining the workload
 
-A valid zero says that a measurement exists and its value is zero. An absent series says the query did not return that measurement.
+Confirm the datasource, then check whether the metric exists without your narrow label filter. Inspect the actual labels before changing the query.
 
-A stale observation describes a past state. A failed query means the system could not retrieve the requested evidence.
+If you get samples, check their age. Be particularly careful with aggregations: the query's evaluation timestamp can be recent even when the underlying collection is not.
 
-These states need different operator responses. Replacing all of them with zero hides the next useful question.
+Don't widen every filter at once. Finding a series somewhere in Prometheus doesn't establish that it belongs to the pod you're investigating.
 
-## Check the evidence path before the workload
+## Where KubeGraph draws the line
 
-Confirm that the intended datasource is reachable and the required metric exists. Inspect the label set before applying a narrower filter.
+KubeGraph leaves empty metrics absent and non-finite values unknown. Upstream failures and warnings are displayed instead of being replaced with zeros.
 
-Then check the observation time. An apparently current display can still contain values that are too old for the question being asked.
+Inventory and instant metrics older than 120 seconds are treated as stale. That's useful, but it isn't complete collector-health detection. Collector-level scrape staleness is not implemented, and aggregated timestamps have the caveat described above.
 
-For aggregation queries, be careful about timestamps: a recent evaluation timestamp does not necessarily mean every underlying collector sample is fresh.
+For its workload views, check that the required kube-state-metrics and kubelet/cAdvisor series exist. Installing Prometheus doesn't guarantee that those collectors are configured.
 
-Only after those checks should an empty result influence a conclusion about the workload.
+## A green summary has a narrower meaning
 
-## How KubeGraph handles uncertainty
+KubeGraph's healthy indicator means no tracked issue with readiness and usage present. Missing restart or limit series don't prevent that state.
 
-[KubeGraph](https://github.com/asancheza/kubegraph) keeps empty metrics absent and non-finite values unknown. It displays upstream failures and warnings instead of replacing them with success-shaped data.
+That means you still need to read the underlying evidence. The indicator can't establish that every relevant signal was measured, much less that the application served its requests successfully.
 
-In its inventory and instant-metric handling, observations older than 120 seconds are treated as stale. That is a documented UI boundary, not a complete collector-health guarantee.
+Similarly, an unreported limit isn't a zero limit. A request isn't a failure threshold. Treating either as such can make a perfectly valid calculation answer the wrong question.
 
-Collector-level scrape staleness detection is not implemented. PromQL aggregation timestamps can reflect evaluation time rather than the original scrape.
+It's worth exercising these cases in a controlled datasource: no matching labels, a missing metric, an older observation, and a failed upstream query. Check that the interface keeps them distinguishable. For gauges and value cards, an invalid latest value should stay unknown rather than borrowing an older valid sample.
 
-During an investigation, inspect the affected namespace and pod, confirm the required kube-state-metrics or cAdvisor series, and use a graph panel to test the query against your actual labels.
+If a chart is empty during an investigation, the next step is usually to find out why it's empty. That is work on the monitoring path, not yet a conclusion about the application.
 
-If the result is empty, broaden the filter carefully to determine whether the metric exists elsewhere. Do not remove all scope constraints and assume the first returned series belongs to the affected workload.
-
-## Beware of healthy-looking summaries
-
-Attention indicators are heuristics. KubeGraph's healthy state means no tracked issue with readiness and usage present, not complete proof of application health.
-
-Missing restart or limit series do not prevent that state. A green summary therefore cannot establish that every relevant signal was measured.
-
-The same distinction applies to limits: an unreported limit is not a zero limit, and a request is not a failure threshold.
-
-## Exercise the unknown states
-
-In a controlled test datasource, try a namespace with no matching samples, an absent metric, an upstream failure, and an older observation.
-
-Check that the displayed result preserves the difference. Also verify that an invalid latest value is not silently replaced by an older valid sample in a value card or gauge.
-
-Those checks are more informative than testing only a populated chart.
-
-The goal is not to make every panel look complete. It is to make uncertainty visible enough that an operator chooses the right next investigation.
-
-## Explore the tool
-
-[See KubeGraph's public interface](https://alejandrosanchezacosta.com/kubegraph/). [Read its documented signal, freshness, and metric limitations](https://github.com/asancheza/kubegraph) for the exact boundaries.
+You can see the interface on the [KubeGraph site](https://alejandrosanchezacosta.com/kubegraph/). The [README](https://github.com/asancheza/kubegraph) describes freshness handling and the exact meaning of its signals.

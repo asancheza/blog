@@ -1,50 +1,36 @@
 ---
-title: "Your cluster is healthy. Your users are still waiting."
-description: "Why healthy infrastructure does not always mean a working application, and how to follow a failing request."
+title: "Ready pods, slow requests."
+description: "What Kubernetes health can tell you about a slow application, and where you need other evidence."
 ---
 
-An application is slow. The nodes are ready, the containers are running, and the infrastructure dashboard is green.
+All the pods are ready, but a request still takes several seconds. There isn't necessarily a contradiction. Readiness checks and request latency measure different things.
 
-Those signals are useful. They just do not answer the question the user is asking: why is this request taking so long?
+The slow part might be a downstream call, a connection pool, or a routing mistake. A node dashboard can't settle that by itself.
 
-## The gap between running and working
+## Start with one request path
 
-Infrastructure health describes individual components. User experience depends on the path connecting them.
+Pick an affected route and a time window. Check whether traffic reached the intended service and whether its downstream calls completed.
 
-A request might cross a load balancer, a routing layer, a service, and a downstream dependency. Each component can appear healthy while the full request fails because of a routing mismatch, connection timeout, or overloaded dependency.
+Request identifiers are helpful when they cross the whole path. Where they don't, timestamps and a comparison with a working request can still narrow the search. A tracing gap is worth recording rather than filling with a guess.
 
-The operational problem is not always a lack of telemetry. It is often a lack of relationships between the signals already available.
+Then inspect the affected workload. Did readiness change? Were there restarts? Did resource usage move at the same time?
 
-## Follow one failing request
+## The metrics part of the investigation
 
-A better investigation starts with a specific symptom: a failing route, a time window, and an affected workload.
+KubeGraph can help with that last set of questions. It queries a trusted Prometheus datasource and gives you read-only namespace, workload, and pod views.
 
-Trace that request through its dependencies. Check whether traffic reached the intended destination, whether the destination had ready endpoints, and whether its downstream calls completed. Correlate observations using request identifiers where available and timestamps where they are not.
+Select the relevant namespace and pod, then compare CPU and memory history with reported requests and limits. If you need to repeat the investigation, save a suitable PromQL panel through **My dashboard -> New panel**.
 
-Compare the failing path with a working one. Differences in configuration, placement, or dependency behavior can narrow the search without inspecting every component in the cluster.
+Check that the required metric series exist. A missing limit isn't zero, and a request is an allocation, not a failure threshold.
 
-This is a reasoning process, not a promise that every failure will have a complete trace. Missing instrumentation is itself an important finding.
+This view doesn't trace requests or collect logs. If the pod's metrics don't explain the delay, move back to tracing, application logs, or the dependency itself. Don't keep adding CPU charts to an investigation about a database timeout.
 
-## Better visibility has a cost
+## Be selective about extra telemetry
 
-Capturing everything is not a free solution. High-cardinality labels can make metrics expensive. Request bodies can expose sensitive data. Large volumes of logs can bury the useful evidence.
+Once you've found a gap, instrument the question it prevented you from answering. Recording every payload or adding unbounded labels to metrics can create storage, privacy, and query-cost problems without making the next investigation easier.
 
-Prefer signals that answer a concrete operational question. Use bounded labels, deliberate sampling, and appropriate retention. Keep sensitive payloads out of routine telemetry.
+For a repeatable test, use a known failure and see whether another operator can locate the affected dependency from the available evidence. Count the systems they need to consult and note which conclusions still require a guess.
 
-## Putting it into practice with KubeGraph
+KubeGraph's attention signals are heuristics. Its public demo uses synthetic data, and a live deployment needs a private authenticated access layer; the preview doesn't provide authentication.
 
-For the workload-metrics part of the investigation, [KubeGraph](https://github.com/asancheza/kubegraph) provides a focused, read-only view of Prometheus data.
-
-Connect its backend to a trusted Prometheus endpoint. Filter to the affected namespace, find the workload's pods, and inspect their readiness, restart signals, and CPU or memory history over the relevant window. Compare reported requests and limits with observed usage.
-
-For a repeatable view, open **My dashboard -> New panel**, enter an appropriate PromQL query, preview it, and save the panel. The required metrics must exist in your datasource; installing Prometheus alone does not guarantee that.
-
-This helps test a specific hypothesis: did the affected workload show resource pressure or readiness changes around the failure? It does not trace requests, collect logs, or explain every dependency. Combine its metrics with your existing tracing and logging tools. An attention signal is a heuristic, not a diagnosis.
-
-The [public demo](https://alejandrosanchezacosta.com/kubegraph/) uses synthetic data. A live deployment needs a private, authenticated access layer; the preview does not provide authentication itself.
-
-## What improvement looks like
-
-Evaluate the approach against representative failures. Record how long it takes to identify the broken dependency, how many systems an operator must consult, and whether the evidence supports the diagnosis.
-
-The goal is not another green dashboard. It is a shorter, more reliable path from a user-visible symptom to an actionable explanation.
+You can inspect the [KubeGraph demo](https://alejandrosanchezacosta.com/kubegraph/) without a cluster. The [source documentation](https://github.com/asancheza/kubegraph) describes the live datasource requirements.

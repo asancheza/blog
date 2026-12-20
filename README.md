@@ -8,21 +8,23 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 | Article | The problem |
 | --- | --- |
-| [Your terminal remembers the directory, not the task.](_articles/your-terminal-remembers-the-directory-not-the-task.md) | Agent terminals need explicit context and artifact handoffs. |
-| [Your dashboards have metrics. Your team still has questions.](_articles/your-dashboards-have-metrics-your-team-still-has-questions.md) | Monitoring views need a testable workload-specific question. |
-| [Missing metrics are not zero usage.](_articles/missing-metrics-are-not-zero-usage.md) | Unknown and stale measurements must not masquerade as zero. |
-| [A dashboard you cannot share becomes another silo.](_articles/a-dashboard-you-cannot-share-becomes-another-silo.md) | Screenshots do not transfer reproducible query definitions. |
-| [A memory spike is a symptom, not a diagnosis.](_articles/a-memory-spike-is-a-symptom-not-a-diagnosis.md) | Capacity changes need more evidence than one memory chart. |
-| [Your commit message should describe the diff, not your memory.](_articles/your-commit-message-should-describe-the-diff-not-your-memory.md) | Commit descriptions can drift from the staged changes as the work evolves. |
-| [A successful HTTP request does not mean your logs are safe.](_articles/a-successful-http-request-does-not-mean-your-logs-are-safe.md) | Log delivery needs a clear acceptance, acknowledgement, and recovery contract. |
-| [The most dangerous Kubernetes command is the one in the wrong context.](_articles/the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context.md) | Valid commands can still target the wrong cluster or namespace. |
-| [Your cluster is healthy. Your users are still waiting.](_articles/your-cluster-is-healthy-your-users-are-still-waiting.md) | Infrastructure health signals do not explain application failures. |
-| [More agents do not automatically mean less work.](_articles/more-agents-do-not-automatically-mean-less-work.md) | Parallel execution can create more coordination overhead than it removes. |
-| [The hardest part of cloud cleanup is deciding what is safe to delete.](_articles/the-hardest-part-of-cloud-cleanup.md) | Apparently unused resources may still carry operational dependencies. |
+| [Three agent terminals, three versions of the plan.](_articles/your-terminal-remembers-the-directory-not-the-task.md) | Agent terminals need explicit context and artifact handoffs. |
+| [Which graph answers the question?](_articles/your-dashboards-have-metrics-your-team-still-has-questions.md) | Monitoring views need a testable workload-specific question. |
+| [An empty chart isn't a measurement of zero.](_articles/missing-metrics-are-not-zero-usage.md) | Unknown and stale measurements must not masquerade as zero. |
+| [Sharing a dashboard takes more than a screenshot.](_articles/a-dashboard-you-cannot-share-becomes-another-silo.md) | Screenshots do not transfer reproducible query definitions. |
+| [Before raising a pod's memory limit.](_articles/a-memory-spike-is-a-symptom-not-a-diagnosis.md) | Capacity changes need more evidence than one memory chart. |
+| [The commit changed. Did the message?](_articles/your-commit-message-should-describe-the-diff-not-your-memory.md) | Commit descriptions can drift from the staged changes as the work evolves. |
+| [What happens to your logs when Splunk stops accepting them?](_articles/a-successful-http-request-does-not-mean-your-logs-are-safe.md) | Log delivery needs a clear acceptance, acknowledgement, and recovery contract. |
+| [Check the cluster before the command.](_articles/the-most-dangerous-kubernetes-command-is-the-one-in-the-wrong-context.md) | Valid commands can still target the wrong cluster or namespace. |
+| [Ready pods, slow requests.](_articles/your-cluster-is-healthy-your-users-are-still-waiting.md) | Infrastructure health signals do not explain application failures. |
+| [The coordination work doesn't disappear when you add agents.](_articles/more-agents-do-not-automatically-mean-less-work.md) | Parallel execution can create more coordination overhead than it removes. |
+| [That unattached disk might still be somebody's recovery plan.](_articles/the-hardest-part-of-cloud-cleanup.md) | Apparently unused resources may still carry operational dependencies. |
 
 ## Editorial approach
 
 Start with a concrete failure or source of friction. Explain its consequences before discussing a solution. Then show a practical workflow with a relevant tool, distinguish the public demo from live operation, and state what the tool does not solve. Make tradeoffs explicit and describe how to evaluate an improvement.
+
+Use plain language and specific technical details. Vary the structure to suit the subject; avoid repeated slogans, stock conclusions, and a fixed section template. Keep website and source links in the final paragraph. Keep published URL slugs stable when revising titles.
 
 Keep examples generic. Do not publish customer information, credentials, internal topology, incident details, or confidential code. Do not invent performance numbers or portray hypothetical scenarios as personal experience.
 
