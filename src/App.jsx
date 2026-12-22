@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { articles, featured } from './articles.js';
 
-const categories = ['All writing', 'Infrastructure', 'Log pipelines', 'Agent workflows', 'Cloud operations', 'Developer workflow'];
+const categories = ['All writing', 'Infrastructure', 'Kubernetes operators', 'Software supply chain', 'Log pipelines', 'Agent workflows', 'Cloud operations', 'Developer workflow'];
 
 function Arrow() {
   return <span aria-hidden="true">{'\u2197'}</span>;
@@ -12,7 +12,27 @@ function Artwork({ topic, large = false }) {
   return (
     <div className={`artwork ${large ? 'artwork-large' : ''}`} data-topic={topic} aria-hidden="true">
       <div className="art-grid" />
-      {topic === 'Developer workflow' ? (
+      {topic === 'Kubernetes operators' ? (
+        <div className="system-map">
+          <span className="map-label">RECONCILIATION LOOP</span>
+          <div className="map-flow">
+            <span className="node"><i />Observe</span><b />
+            <span className="node"><i />Compare</span><b />
+            <span className="node node-alert"><i />Converge</span>
+          </div>
+          <div className="signal"><span className="signal-dot" />The next reconcile must be safe too.</div>
+        </div>
+      ) : topic === 'Software supply chain' ? (
+        <div className="system-map">
+          <span className="map-label">SCANNING EVIDENCE</span>
+          <div className="map-flow">
+            <span className="node"><i />Inventory</span><b />
+            <span className="node"><i />Advisories</span><b />
+            <span className="node node-alert"><i />Review</span>
+          </div>
+          <div className="signal"><span className="signal-dot" />Check identity, coverage, and freshness.</div>
+        </div>
+      ) : topic === 'Developer workflow' ? (
         <div className="system-map">
           <span className="map-label">THE DIFF IS THE SOURCE OF TRUTH</span>
           <div className="map-flow">

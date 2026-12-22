@@ -7,6 +7,10 @@ const sources = import.meta.glob('../_articles/*.md', {
 });
 
 const topics = {
+  'your-first-operator-should-survive-its-second-reconcile': 'Kubernetes operators',
+  'deleting-a-tenant-is-part-of-your-operator-api': 'Kubernetes operators',
+  'an-sbom-is-an-inventory-not-a-clean-bill-of-health': 'Software supply chain',
+  'why-two-vulnerability-scanners-disagree': 'Software supply chain',
   'your-terminal-remembers-the-directory-not-the-task': 'Agent workflows',
   'your-dashboards-have-metrics-your-team-still-has-questions': 'Infrastructure',
   'missing-metrics-are-not-zero-usage': 'Infrastructure',

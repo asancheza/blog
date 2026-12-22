@@ -8,6 +8,10 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 | Article | The problem |
 | --- | --- |
+| [Your first operator should survive its second reconcile.](_articles/your-first-operator-should-survive-its-second-reconcile.md) | A WebApp design exercise covering idempotency, ownership, drift, and readiness. |
+| [Deleting a tenant is part of your operator API.](_articles/deleting-a-tenant-is-part-of-your-operator-api.md) | Tenant offboarding needs explicit ownership, retention, and retry-safe cleanup. |
+| [An SBOM is an inventory, not a clean bill of health.](_articles/an-sbom-is-an-inventory-not-a-clean-bill-of-health.md) | Artifact identity and scanner coverage determine what an advisory lookup can establish. |
+| [Why two vulnerability scanners disagree.](_articles/why-two-vulnerability-scanners-disagree.md) | Advisory provenance, distro versions, backports, and freshness explain differing results. |
 | [Three agent terminals, three versions of the plan.](_articles/your-terminal-remembers-the-directory-not-the-task.md) | Agent terminals need explicit context and artifact handoffs. |
 | [Which graph answers the question?](_articles/your-dashboards-have-metrics-your-team-still-has-questions.md) | Monitoring views need a testable workload-specific question. |
 | [An empty chart isn't a measurement of zero.](_articles/missing-metrics-are-not-zero-usage.md) | Unknown and stale measurements must not masquerade as zero. |
@@ -25,6 +29,8 @@ These are illustrative articles, not reports of real deployments. They contain n
 Start with a concrete failure or source of friction. Explain its consequences before discussing a solution. Then show a practical workflow with a relevant tool, distinguish the public demo from live operation, and state what the tool does not solve. Make tradeoffs explicit and describe how to evaluate an improvement.
 
 Use plain language and specific technical details. Vary the structure to suit the subject; avoid repeated slogans, stock conclusions, and a fixed section template. Keep website and source links in the final paragraph. Keep published URL slugs stable when revising titles.
+
+For projects still in development, distinguish illustrative API designs from released functionality. Cite authoritative references rather than inventing project URLs or installation commands.
 
 Keep examples generic. Do not publish customer information, credentials, internal topology, incident details, or confidential code. Do not invent performance numbers or portray hypothetical scenarios as personal experience.
 
