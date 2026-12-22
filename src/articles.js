@@ -7,6 +7,7 @@ const sources = import.meta.glob('../_articles/*.md', {
 });
 
 const topics = {
+  'being-a-developer-in-2027': 'Developer mindset',
   'your-cronjob-exists-did-the-backup-actually-work': 'Kubernetes operators',
   'scan-the-image-you-deploy-not-the-tag-you-remember': 'Software supply chain',
   'what-should-fail-your-vulnerability-check': 'Software supply chain',

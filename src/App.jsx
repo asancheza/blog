@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { articles, featured } from './articles.js';
 
-const categories = ['All writing', 'Infrastructure', 'Kubernetes operators', 'Software supply chain', 'Log pipelines', 'Agent workflows', 'Cloud operations', 'Developer workflow'];
+const categories = ['All writing', 'Infrastructure', 'Kubernetes operators', 'Software supply chain', 'Log pipelines', 'Agent workflows', 'Cloud operations', 'Developer workflow', 'Developer mindset'];
 
 function Arrow() {
   return <span aria-hidden="true">{'\u2197'}</span>;
@@ -12,7 +12,17 @@ function Artwork({ topic, large = false }) {
   return (
     <div className={`artwork ${large ? 'artwork-large' : ''}`} data-topic={topic} aria-hidden="true">
       <div className="art-grid" />
-      {topic === 'Kubernetes operators' ? (
+      {topic === 'Developer mindset' ? (
+        <div className="system-map">
+          <span className="map-label">BEFORE APPROVING THE CHANGE</span>
+          <div className="map-flow">
+            <span className="node"><i />Read</span><b />
+            <span className="node"><i />Question</span><b />
+            <span className="node node-alert"><i />Verify</span>
+          </div>
+          <div className="signal"><span className="signal-dot" />What evidence would change your mind?</div>
+        </div>
+      ) : topic === 'Kubernetes operators' ? (
         <div className="system-map">
           <span className="map-label">RECONCILIATION LOOP</span>
           <div className="map-flow">

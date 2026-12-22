@@ -2,12 +2,13 @@
 
 A collection of English-language articles about the operational problems behind engineering work: what breaks, why it matters, and how to reason about a better approach.
 
-These are illustrative articles, not reports of real deployments. They contain no internal project details, product pitches, or claims of measured results. Each includes a practical tool-assisted approach based on publicly documented capabilities, with explicit limitations and source links.
+These are illustrative articles, not reports of real deployments. They contain no internal project details, product pitches, or claims of measured results. Technical walkthroughs use publicly documented capabilities, with explicit limitations and source links. Developer mindset articles focus on concrete working habits without forced product recommendations.
 
 ## Articles
 
 | Article | The problem |
 | --- | --- |
+| [Being a developer in 2027: what's still worth getting good at?](_articles/being-a-developer-in-2027.md) | Reviewing and maintaining AI-assisted changes still requires independent checks and system knowledge. |
 | [Your CronJob exists. Did the backup actually work?](_articles/your-cronjob-exists-did-the-backup-actually-work.md) | Schedule configuration doesn't establish execution success or recoverability. |
 | [Scan the image you deploy, not the tag you remember.](_articles/scan-the-image-you-deploy-not-the-tag-you-remember.md) | Scan evidence needs an artifact digest, platform, and declared inventory scope. |
 | [What should fail your vulnerability check?](_articles/what-should-fail-your-vulnerability-check.md) | Findings, partial coverage, and execution errors need different CI handling. |
@@ -32,7 +33,7 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 Start with a concrete failure or source of friction. Explain its consequences before discussing a solution. Then show a practical workflow with a relevant tool, distinguish the public demo from live operation, and state what the tool does not solve. Make tradeoffs explicit and describe how to evaluate an improvement.
 
-Use plain language and specific technical details. Vary the structure to suit the subject; avoid repeated slogans, stock conclusions, and a fixed section template. Keep website and source links in the final paragraph. Keep published URL slugs stable when revising titles.
+Use plain language and specific technical details. Vary the structure to suit the subject; avoid repeated slogans, stock conclusions, and a fixed section template. For tool walkthroughs, keep website and source links in the final paragraph. Do not force tool recommendations into mindset essays or present career advice as an employment guarantee. Keep published URL slugs stable when revising titles.
 
 For projects still in development, distinguish illustrative API designs from released functionality. Cite authoritative references rather than inventing project URLs or installation commands.
 
