@@ -37,6 +37,8 @@ test('unknown routes have a real recovery page', async () => {
 
 test('articles keep the relevant tool and end with website and source links', async () => {
   const cases = [
+    ['your-first-operator-should-survive-its-second-reconcile', 'kubeop'],
+    ['deleting-a-tenant-is-part-of-your-operator-api', 'kubeop'],
     ['your-terminal-remembers-the-directory-not-the-task', 'agentdeck'],
     ['your-dashboards-have-metrics-your-team-still-has-questions', 'kubegraph'],
     ['missing-metrics-are-not-zero-usage', 'kubegraph'],

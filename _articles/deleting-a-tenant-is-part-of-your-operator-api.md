@@ -9,13 +9,15 @@ Should its namespace disappear? What happens to stored data? Does an external ac
 
 Those questions belong in the resource's contract before anyone relies on deletion.
 
-This is a lifecycle example for the new KubeOp project, not documentation for an already released Tenant implementation.
+KubeOp now includes a cluster-scoped Tenant example, disabled by default, that manages a Namespace, ResourceQuota, and ingress-deny NetworkPolicy. Its deletion policy is destructive: deleting the Tenant garbage-collects its Namespace and the resources inside it. The finalizer and retention designs discussed below are extensions to consider, not existing KubeOp features.
 
 ## Start with the ownership boundary
 
 An illustrative namespaced `Tenant` might live in an administration namespace and request a separate namespace for workloads. It cannot own that Namespace through an ordinary Kubernetes owner reference: a cluster-scoped dependent cannot have a namespaced owner.
 
-Making `Tenant` cluster-scoped changes the available ownership relationships, but also changes access and operational boundaries. Don't choose its scope merely to make garbage collection convenient.
+KubeOp uses a cluster-scoped Tenant, which can own the Namespace. That also changes access and operational boundaries. Its example refuses to adopt pre-existing resources it doesn't own, and permission to create or delete Tenants needs careful RBAC.
+
+The sample NetworkPolicy denies ingress but permits egress. It requires a CNI that enforces NetworkPolicy and is not complete multi-tenant isolation.
 
 Write down which objects are managed, which may be pre-existing, and which must be retained. A label naming the tenant can help discovery; it doesn't establish permission to delete an object.
 
@@ -55,4 +57,6 @@ Removing the finalizer manually bypasses the cleanup guarantee. A recovery proce
 
 Useful tests include a cleanup timeout, an external resource already gone, a controller restart after remote success, and a delete request arriving during provisioning. Test retention separately from deletion; they aren't variations of the same assertion.
 
-Kubernetes documents the [ownership restrictions](https://kubernetes.io/docs/concepts/architecture/garbage-collection/), and Kubebuilder walks through [idempotent finalizer handling](https://book.kubebuilder.io/reference/using-finalizers.html). They're useful references when defining lifecycle examples for KubeOp.
+KubeOp doesn't implement external integrations, finalizer-based external cleanup, or retention approvals. Its fake-client tests aren't a substitute for testing garbage collection against an API server; a real-cluster deployment has not yet been verified.
+
+Kubernetes documents the [ownership restrictions](https://kubernetes.io/docs/concepts/architecture/garbage-collection/), and Kubebuilder covers [idempotent finalizers](https://book.kubebuilder.io/reference/using-finalizers.html). For the current implementation, read the [KubeOp guide](https://alejandrosanchezacosta.com/kubeop/) and [Tenant source and warnings](https://github.com/asancheza/kubeop) before enabling it.

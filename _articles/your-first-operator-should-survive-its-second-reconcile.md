@@ -7,7 +7,7 @@ A controller creates a Deployment and a Service. The application starts. Then th
 
 That second pass is a better starting point for learning operators than a successful first deployment.
 
-KubeOp is a new operator SDK project. The example below is a design exercise for that kind of SDK, not a claim that a particular KubeOp command or API is already released.
+KubeOp is a Go SDK and starter kit built on controller-runtime. Its published examples include a WebApp controller managing a Deployment and Service. The resource below is deliberately simplified; use the repository's samples for its actual API.
 
 ## A small resource with a clear job
 
@@ -74,4 +74,8 @@ In an isolated test cluster, reconcile twice without changing the specification.
 
 Also test the case where the Deployment exists but never becomes ready. The controller should report that state rather than declare success because creation returned no error.
 
-For the underlying model, start with Kubernetes' [operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) and [owner references](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/). These are the contracts an SDK such as KubeOp needs to make easier to implement, not hide.
+KubeOp's SDK handles fetching the resource, Ready conditions, observed generation, and status persistence. Its owned-resource helper refuses to adopt unrelated children. The WebApp example watches its children so their changes trigger reconciliation.
+
+The published checks cover compilation, fake-client tests, CRD generation, and generated projects. They don't establish admission behavior or successful rollout against a real API server; a real-cluster deployment has not yet been verified.
+
+For the underlying model, see Kubernetes' [operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) and [owner references](https://kubernetes.io/docs/concepts/overview/working-with-objects/owners-dependents/). The [KubeOp guide](https://alejandrosanchezacosta.com/kubeop/) and [source examples](https://github.com/asancheza/kubeop) show the implementation; the website's lab is illustrative, not connected to a cluster.
