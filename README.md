@@ -8,6 +8,10 @@ These are illustrative articles, not reports of real deployments. They contain n
 
 | Article | The problem |
 | --- | --- |
+| [Your CronJob exists. Did the backup actually work?](_articles/your-cronjob-exists-did-the-backup-actually-work.md) | Schedule configuration doesn't establish execution success or recoverability. |
+| [Scan the image you deploy, not the tag you remember.](_articles/scan-the-image-you-deploy-not-the-tag-you-remember.md) | Scan evidence needs an artifact digest, platform, and declared inventory scope. |
+| [What should fail your vulnerability check?](_articles/what-should-fail-your-vulnerability-check.md) | Findings, partial coverage, and execution errors need different CI handling. |
+| [Does this need an operator, or just a Helm chart?](_articles/does-this-need-an-operator-or-just-a-helm-chart.md) | Lifecycle behavior should justify the cost of a new controller and API. |
 | [Your first operator should survive its second reconcile.](_articles/your-first-operator-should-survive-its-second-reconcile.md) | A WebApp design exercise covering idempotency, ownership, drift, and readiness. |
 | [Deleting a tenant is part of your operator API.](_articles/deleting-a-tenant-is-part-of-your-operator-api.md) | Tenant offboarding needs explicit ownership, retention, and retry-safe cleanup. |
 | [An SBOM is an inventory, not a clean bill of health.](_articles/an-sbom-is-an-inventory-not-a-clean-bill-of-health.md) | Artifact identity and scanner coverage determine what an advisory lookup can establish. |

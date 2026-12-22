@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir, access } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 
 test('all articles have prerendered content, metadata and related navigation', async () => {
   const files = await readdir('_articles');
@@ -35,8 +36,32 @@ test('unknown routes have a real recovery page', async () => {
   assert.match(html, /Back to the writing/);
 });
 
+test('published Bash gate preserves scanner outcomes under errexit', async () => {
+  const article = await readFile('_articles/what-should-fail-your-vulnerability-check.md', 'utf8');
+  const example = article.match(/```bash\n([\s\S]*?)```/)?.[1];
+  assert.ok(example);
+  const script = example
+    .replace('./target/release/dockscan', 'scan_fixture')
+    .replace('> scan.json', '> /dev/null');
+  for (const status of [0, 1, 2, 3, 9]) {
+    const result = spawnSync('bash', ['-c', `scan_fixture() { return "$FIXTURE_STATUS"; }\n${script}`], {
+      env: { ...process.env, FIXTURE_STATUS: String(status) },
+      encoding: 'utf8',
+    });
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stderr);
+    assert.ok((result.stdout + result.stderr).trim());
+  }
+});
+
 test('articles keep the relevant tool and end with website and source links', async () => {
   const cases = [
+    ['your-cronjob-exists-did-the-backup-actually-work', 'kubeop'],
+    ['does-this-need-an-operator-or-just-a-helm-chart', 'kubeop'],
+    ['scan-the-image-you-deploy-not-the-tag-you-remember', 'dockscan'],
+    ['what-should-fail-your-vulnerability-check', 'dockscan'],
+    ['an-sbom-is-an-inventory-not-a-clean-bill-of-health', 'dockscan'],
+    ['why-two-vulnerability-scanners-disagree', 'dockscan'],
     ['your-first-operator-should-survive-its-second-reconcile', 'kubeop'],
     ['deleting-a-tenant-is-part-of-your-operator-api', 'kubeop'],
     ['your-terminal-remembers-the-directory-not-the-task', 'agentdeck'],

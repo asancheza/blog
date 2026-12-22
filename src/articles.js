@@ -7,6 +7,10 @@ const sources = import.meta.glob('../_articles/*.md', {
 });
 
 const topics = {
+  'your-cronjob-exists-did-the-backup-actually-work': 'Kubernetes operators',
+  'scan-the-image-you-deploy-not-the-tag-you-remember': 'Software supply chain',
+  'what-should-fail-your-vulnerability-check': 'Software supply chain',
+  'does-this-need-an-operator-or-just-a-helm-chart': 'Kubernetes operators',
   'your-first-operator-should-survive-its-second-reconcile': 'Kubernetes operators',
   'deleting-a-tenant-is-part-of-your-operator-api': 'Kubernetes operators',
   'an-sbom-is-an-inventory-not-a-clean-bill-of-health': 'Software supply chain',

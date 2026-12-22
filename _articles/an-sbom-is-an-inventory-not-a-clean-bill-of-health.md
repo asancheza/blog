@@ -38,7 +38,7 @@ Private registries, forks, missing versions, and conflicting identifiers need ex
 
 A scanner takes supported component identities, consults advisory data, and reports applicable known records. It also needs to account for the components it couldn't interpret.
 
-That distinction is relevant to Dockscan, a new project focused on explainable scanning. Don't assume that accepting CycloneDX means supporting every ecosystem represented in the format. A narrow, declared matching scope can be useful, provided unsupported components remain visible.
+Dockscan makes this distinction explicit: its CycloneDX mode queries OSV for supported, unqualified Cargo package URLs. Other ecosystems and unsupported component identities are reported as skipped, not clean. Accepting CycloneDX doesn't mean supporting every ecosystem represented in the format.
 
 For a report with 120 components, "20 scanned, 100 unsupported, no matches" must not collapse into "image passed." Even complete processing within a declared scope doesn't prove the original inventory was complete.
 
@@ -58,4 +58,4 @@ New advisories can change the result for an unchanged image. Store the SBOM with
 
 Also review where queries go. An online lookup can disclose package names and versions. That may matter for private dependencies even when no source code is uploaded.
 
-Dockscan is still being developed; this article explains the scanning contract rather than promising broad coverage or a released CLI. The [CycloneDX SBOM overview](https://cyclonedx.org/capabilities/sbom/), [Package URL specification](https://github.com/package-url/purl-spec), and [OSV API](https://google.github.io/osv.dev/api/) describe the building blocks.
+The [CycloneDX SBOM overview](https://cyclonedx.org/capabilities/sbom/), [Package URL specification](https://github.com/package-url/purl-spec), and [OSV API](https://google.github.io/osv.dev/api/) describe the building blocks. The [Dockscan guide](https://alejandrosanchezacosta.com/dockscan/) and [source documentation](https://github.com/asancheza/dockscan) explain the MVP's supported inputs, online-query consent, and coverage limits.
